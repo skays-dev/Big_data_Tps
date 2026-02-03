@@ -1,19 +1,43 @@
 package edu.supmti.hadoop;
 
-import java.io.IOException;
-import org.apache.hadoop.conf.*;
-import org.apache.hadoop.fs.*;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.IntWritable;
+import org.apache.hadoop.io.Text;
+import org.apache.hadoop.mapreduce.Job;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
 public class HDFSWrite {
-    public static void main(String[] args) throws IOException {
-        Configuration conf = new Configuration();
-        FileSystem fs = FileSystem.get(conf);
-        Path nomcomplet = new Path(args[0]);
-        if (! fs.exists(nomcomplet)) {
-            FSDataOutputStream outStream = fs.create(nomcomplet);
-            outStream.writeUTF("Bonjour tout le monde !");
-            outStream.writeUTF(args[1]);
-            outStream.close();
+
+    public static void main(String[] args) throws Exception {
+
+        if (args.length < 2) {
+            System.err.println("Usage: HDFSWrite <input_path> <output_path>");
+            System.exit(2);
         }
-        fs.close();
+
+        Configuration conf = new Configuration();
+        Job job = Job.getInstance(conf, "word count");
+
+        // classe principale (jar)
+        job.setJarByClass(HDFSWrite.class);
+
+        // mapper
+        job.setMapperClass(TokenizerMapper.class);
+
+        // combiner + reducer
+        job.setCombinerClass(IntSumReducer.class);
+        job.setReducerClass(IntSumReducer.class);
+
+        // types de sortie
+        job.setOutputKeyClass(Text.class);
+        job.setOutputValueClass(IntWritable.class);
+
+        // input/output HDFS
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
     }
 }

@@ -49,10 +49,12 @@
                             <mainClass>edu.supmti.hadoop.HDFSWrite</mainClass>
                         </manifest>
                     </archive>
-                    <finalName>hadoop-app</finalName>
+                    <finalName>mapreduce-app</finalName>
                 </configuration>
             </plugin>
         </plugins>
     </build>
+
+
 
 </project>

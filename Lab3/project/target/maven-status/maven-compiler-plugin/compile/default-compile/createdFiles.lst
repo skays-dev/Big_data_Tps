@@ -1,0 +1,3 @@
+edu\supmti\hadoop\IntSumReducer.class
+edu\supmti\hadoop\TokenizerMapper.class
+edu\supmti\hadoop\HDFSWrite.class
